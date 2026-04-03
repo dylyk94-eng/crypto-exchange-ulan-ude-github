@@ -1,4 +1,4 @@
-name: CI / Deploy
+name: Deploy to Vercel
 
 on:
   push:
@@ -36,9 +36,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: DEMO_BOT_TOKEN
           TELEGRAM_CHAT_ID: '000000000'
 
-  # ── Deploy to VPS (only on push to main) ──────────────────────────────────
+  # ── Deploy to Vercel (only on push to main) ───────────────────────────────
   deploy:
-    name: Deploy to VPS
+    name: Deploy to Vercel
     needs: ci
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -46,17 +46,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Deploy to Vercel (Production)
+        uses: amondnet/vercel-action@v25
         with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            set -e
-            cd /var/www/crypto-exchange
-            git pull origin main
-            npm ci --omit=dev
-            npm run build
-            pm2 reload ecosystem.config.cjs --update-env
-            echo "Deploy complete: $(date)"
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+          working-directory: ./
