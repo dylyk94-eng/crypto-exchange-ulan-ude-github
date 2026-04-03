@@ -6,7 +6,7 @@ import { useRevealChildren } from '@/hooks/useReveal';
 const heroMetrics = [
   { number: '500+', label: 'сделок проведено' },
   { number: '2 года', label: 'на рынке' },
-  { number: '15 мин', label: 'средний обмен' },
+  { number: '10-30 мин', label: 'время обмена' },
 ];
 
 const heroFacts = [
@@ -32,7 +32,7 @@ export default function Hero() {
               Офлайн-обмен криптовалюты
             </div>
 
-            <h1 className="display-title mt-6 max-w-4xl text-5xl font-semibold leading-[0.98] text-[rgba(31,26,20,0.96)] md:text-7xl">
+            <h1 className="display-title mt-6 max-w-4xl text-center text-4xl font-semibold leading-[0.98] text-[rgba(31,26,20,0.96)] md:text-6xl">
               Обмен криптовалюты в <span className="gradient-text">Улан-Удэ</span>
             </h1>
 

@@ -10,6 +10,8 @@ type Rate = {
   market: number;
   from: number;
   markup: number;
+  sellPrice?: number;
+  buyPrice?: number;
 };
 
 type RatesResponse = {
@@ -19,12 +21,12 @@ type RatesResponse = {
 };
 
 const FALLBACK_RATES: Rate[] = [
-  { symbol: 'BTC', label: 'Биткоин', market: 0, from: 0, markup: 1.8 },
-  { symbol: 'ETH', label: 'Эфир', market: 0, from: 0, markup: 1.8 },
-  { symbol: 'USDT', label: 'Тезер', market: 0, from: 0, markup: 1.2 },
-  { symbol: 'LTC', label: 'Лайткоин', market: 0, from: 0, markup: 1.6 },
-  { symbol: 'TRX', label: 'Трон', market: 0, from: 0, markup: 1.4 },
-  { symbol: 'BNB', label: 'BNB', market: 0, from: 0, markup: 1.7 },
+  { symbol: 'BTC', label: 'Биткоин', market: 0, from: 0, markup: 1.8, sellPrice: 0, buyPrice: 0 },
+  { symbol: 'ETH', label: 'Эфир', market: 0, from: 0, markup: 1.8, sellPrice: 0, buyPrice: 0 },
+  { symbol: 'USDT', label: 'Тезер', market: 0, from: 0, markup: 1.2, sellPrice: 0, buyPrice: 0 },
+  { symbol: 'LTC', label: 'Лайткоин', market: 0, from: 0, markup: 1.6, sellPrice: 0, buyPrice: 0 },
+  { symbol: 'TRX', label: 'Трон', market: 0, from: 0, markup: 1.4, sellPrice: 0, buyPrice: 0 },
+  { symbol: 'BNB', label: 'BNB', market: 0, from: 0, markup: 1.7, sellPrice: 0, buyPrice: 0 },
 ];
 
 const RATE_COLORS: Record<string, string> = {
@@ -113,7 +115,16 @@ export default function CryptoRates() {
 
         if (!active) return;
 
-        setRates(data.rates);
+        // Рассчитываем цены покупки и продажи с дисконтом
+        const ratesWithDiscount = data.rates.map(rate => ({
+          ...rate,
+          // Цена продажи (вы продаете крипту) - дисконт -3%
+          sellPrice: rate.market > 0 ? rate.market * 0.97 : rate.from, // -3% дисконт
+          // Цена покупки (вы покупаете крипту) - дисконт -2%
+          buyPrice: rate.market > 0 ? rate.market * 0.98 : rate.from, // -2% дисконт
+        }));
+
+        setRates(ratesWithDiscount);
         setUpdatedAt(data.updatedAt);
         setDisclaimer(data.disclaimer);
         const ageMs = Date.now() - new Date(data.updatedAt).getTime();
@@ -166,37 +177,70 @@ export default function CryptoRates() {
             </div>
           </div>
 
-          <div ref={gridRef} className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {rates.map((rate) => (
-              <article
-                key={rate.symbol}
-                className="rate-card rounded-[24px] border border-[rgba(73,53,35,0.08)] bg-[rgba(255,255,255,0.62)] p-5"
-                style={{ '--rate-color': RATE_COLORS[rate.symbol] } as React.CSSProperties}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-medium uppercase tracking-[0.18em] text-[rgba(17,94,89,0.78)]">
-                      {rate.symbol}
+          <div ref={gridRef} className="mt-8 space-y-8">
+            {/* Таблица продажи криптовалюты */}
+            <div>
+              <div className="mb-4 flex items-center gap-2">
+                <div className="text-sm font-semibold text-[rgba(31,26,20,0.95)]">ПРОДАЖА КРИПТЫ ЗА РУБЛИ</div>
+                <div className="rounded-full bg-[rgba(220,38,38,0.1)] px-2 py-0.5 text-xs font-semibold text-[rgba(220,38,38,0.88)]">Дисконт -3%</div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {rates.map((rate) => (
+                  <article
+                    key={`${rate.symbol}-sell`}
+                    className="rate-card rounded-[24px] border border-[rgba(73,53,35,0.08)] bg-[rgba(255,255,255,0.62)] p-5"
+                    style={{ '--rate-color': RATE_COLORS[rate.symbol] } as React.CSSProperties}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-sm font-medium uppercase tracking-[0.18em] text-[rgba(17,94,89,0.78)]">
+                          {rate.symbol}
+                        </div>
+                        <h3 className="mt-2 text-2xl font-semibold text-[rgba(31,26,20,0.95)]">{rate.label}</h3>
+                      </div>
                     </div>
-                    <h3 className="mt-2 text-2xl font-semibold text-[rgba(31,26,20,0.95)]">{rate.label}</h3>
-                  </div>
-                  <div className="rounded-full bg-[rgba(198,125,31,0.1)] px-3 py-1 text-xs font-semibold text-[rgba(168,105,16,0.88)]">
-                    наценка {rate.markup}%
-                  </div>
-                </div>
 
-                <div className="mt-6 flex items-baseline gap-3">
-                  <span className="text-3xl font-semibold text-[rgba(31,26,20,0.95)]">
-                    <AnimatedPrice value={rate.from} loading={isLoading} />
-                  </span>
-                  {!isLoading && rate.market > 0 && (
-                    <span className="text-base text-muted line-through">
-                      {formatRub(rate.market)} ₽
-                    </span>
-                  )}
-                </div>
-              </article>
-            ))}
+                    <div className="mt-6">
+                      <span className="text-3xl font-semibold text-[rgba(31,26,20,0.95)]">
+                        <AnimatedPrice value={rate.sellPrice || rate.from} loading={isLoading} />
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            {/* Таблица покупки криптовалюты */}
+            <div>
+              <div className="mb-4 flex items-center gap-2">
+                <div className="text-sm font-semibold text-[rgba(31,26,20,0.95)]">ПОКУПКА КРИПТЫ ЗА РУБЛИ</div>
+                <div className="rounded-full bg-[rgba(22,163,74,0.1)] px-2 py-0.5 text-xs font-semibold text-[rgba(22,163,74,0.88)]">Дисконт -2%</div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {rates.map((rate) => (
+                  <article
+                    key={`${rate.symbol}-buy`}
+                    className="rate-card rounded-[24px] border border-[rgba(73,53,35,0.08)] bg-[rgba(255,255,255,0.62)] p-5"
+                    style={{ '--rate-color': RATE_COLORS[rate.symbol] } as React.CSSProperties}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-sm font-medium uppercase tracking-[0.18em] text-[rgba(17,94,89,0.78)]">
+                          {rate.symbol}
+                        </div>
+                        <h3 className="mt-2 text-2xl font-semibold text-[rgba(31,26,20,0.95)]">{rate.label}</h3>
+                      </div>
+                    </div>
+
+                    <div className="mt-6">
+                      <span className="text-3xl font-semibold text-[rgba(31,26,20,0.95)]">
+                        <AnimatedPrice value={rate.buyPrice || rate.from} loading={isLoading} />
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

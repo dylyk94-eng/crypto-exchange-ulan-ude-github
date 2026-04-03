@@ -266,7 +266,8 @@ export default function Contact() {
                 {errors.name && <p className="mt-2 text-sm text-[rgba(185,28,28,0.82)]">{errors.name}</p>}
               </div>
 
-              <div className="md:col-span-1">
+              {/* Телефон временно скрыт по запросу заказчика */}
+              {/* <div className="md:col-span-1 hidden">
                 <label htmlFor="phone" className="field-label">
                   Телефон
                 </label>
@@ -280,7 +281,7 @@ export default function Contact() {
                   aria-invalid={Boolean(errors.phone)}
                 />
                 {errors.phone && <p className="mt-2 text-sm text-[rgba(185,28,28,0.82)]">{errors.phone}</p>}
-              </div>
+              </div> */
 
               <div className="md:col-span-1">
                 <label htmlFor="telegram" className="field-label">

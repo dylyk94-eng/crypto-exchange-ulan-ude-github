@@ -17,12 +17,12 @@ export default function Header() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem('theme');
+    // По умолчанию светлая тема, не проверяем системные настройки
     const initial: 'light' | 'dark' =
       saved === 'dark' || saved === 'light'
         ? saved
-        : window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
+        : 'light'; // Всегда светлая тема по умолчанию
+
 
     setTheme(initial);
     document.body.classList.toggle('theme-dark', initial === 'dark');
@@ -55,8 +55,8 @@ export default function Header() {
         className={`mx-auto flex max-w-[74rem] items-center justify-between px-4 py-4 transition md:px-8 ${isScrolled ? 'shadow-[0_16px_36px_rgba(77,57,37,0.08)]' : ''}`}
       >
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#115e59,#c67d1f)] text-base font-bold text-white shadow-[0_12px_28px_rgba(17,94,89,0.22)]">
-            К
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#115e59,#c67d1f)] shadow-[0_12px_28px_rgba(17,94,89,0.22)]">
+            {/* Логотип только кругом, без текста */}
           </div>
           <div>
             <p className="text-sm font-black text-[rgba(36,28,20,0.96)]">Криптообмен</p>
